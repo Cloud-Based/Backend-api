@@ -55,8 +55,7 @@ class UserService
         if (!Hash::check($credentials['password'], $user->password)) {
             return null;
         }
-
-        // Generate token
+        
         $authToken = $user->createToken('auth_token')->plainTextToken;
         $refreshToken = $user->createToken('refresh_token')->plainTextToken;
 
