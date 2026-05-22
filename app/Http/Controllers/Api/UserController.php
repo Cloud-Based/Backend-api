@@ -39,6 +39,17 @@ class UserController extends Controller
 
     public function register(Request $request)
     {
+        $key = 'register-attempt:' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($key, 3)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Too many register attempts. Please try again in 60 seconds.'
+            ], 429);
+        }
+
+        RateLimiter::hit($key, 60);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
